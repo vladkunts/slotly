@@ -1,6 +1,9 @@
 <?php
 
+use App\Livewire\Dashboard;
 use App\Livewire\Login;
+use App\Livewire\MyBookings;
+use App\Livewire\PublicCalendar;
 use App\Livewire\Register;
 use App\Livewire\Schedule;
 use Illuminate\Http\Request;
@@ -11,12 +14,12 @@ Route::view('/', 'home')->name('home');
 Route::livewire('/register', Register::class)->name('register');
 Route::livewire('/login', Login::class)->middleware('guest')->name('login');
 
-Route::view('/b/{slug}', 'home')->name('calendar');
+Route::livewire('/b/{slug}', PublicCalendar::class)->name('calendar');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/dashboard', 'home')->name('dashboard');
+    Route::livewire('/dashboard', Dashboard::class)->name('dashboard');
     Route::livewire('/schedule', Schedule::class)->name('schedule');
-    Route::view('/my/bookings', 'home')->name('my-bookings');
+    Route::livewire('/my/bookings', MyBookings::class)->name('my-bookings');
 
     Route::post('/logout', function (Request $request) {
         Auth::logout();
