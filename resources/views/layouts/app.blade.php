@@ -7,7 +7,31 @@
     @vite('resources/css/app.css')
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <header class="border-b border-slate-200 bg-white">
+        <nav class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
+            <a href="{{ route('home') }}" class="mr-auto text-lg font-bold text-indigo-600">Slotly</a>
+            @auth
+                @if (auth()->user()->business)
+                    <a class="hover:text-indigo-600" href="{{ route('dashboard') }}">Записи клиентов</a>
+                    <a class="hover:text-indigo-600" href="{{ route('schedule') }}">Расписание</a>
+                @endif
+                <a class="hover:text-indigo-600" href="{{ route('my-bookings') }}">Мои записи</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="text-slate-500 hover:text-slate-900">Выйти</button>
+                </form>
+            @else
+                <a class="hover:text-indigo-600" href="{{ route('login') }}">Войти</a>
+            @endauth
+        </nav>
+    </header>
     <main class="mx-auto max-w-3xl px-4 py-6 sm:py-10">
+        @if (session('success'))
+            <p class="mb-5 rounded-lg bg-emerald-50 px-4 py-3 text-emerald-800" role="status">{{ session('success') }}</p>
+        @endif
+        @if (session('error'))
+            <p class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-red-800" role="alert">{{ session('error') }}</p>
+        @endif
         {{ $slot }}
     </main>
 </body>

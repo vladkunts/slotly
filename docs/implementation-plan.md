@@ -10,7 +10,7 @@ Implementation started on 2026-12-24 at 13:48 (local time).
 
 - [x] 0. Bootstrap
 - [x] 1. Domain model
-- [ ] 2. Registration and login
+- [x] 2. Registration and login
 - [ ] 3. Schedule and slots
 - [ ] 4. Public calendar and booking
 - [ ] 5. Customer account and dashboard

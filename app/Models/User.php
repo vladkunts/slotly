@@ -17,6 +17,12 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
+    /** Users sign in by phone; there is no password column. */
+    public function getAuthPassword(): string
+    {
+        return '';
+    }
+
     public function business(): HasOne
     {
         return $this->hasOne(Business::class, 'owner_id');
