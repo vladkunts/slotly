@@ -2,11 +2,11 @@
 
 Timebox: 180 minutes in total, including planning, review and the demo check.
 
-The estimates below are for Claude Code doing the work, including image builds and test runs: about 45 minutes in all. They are not measured. The rest of the timebox is for technical review, manual testing and fixes.
+The estimates below are for Claude Code doing the work, including image builds and test runs: about 45 minutes in all. They were made before implementation. The rest of the timebox is for technical review, manual testing and fixes.
 
 ## Checklist
 
-Implementation started on 2026-12-24 at 13:48 (local time).
+Implementation ran on 2026-12-24 from 13:48 to 14:05 (local time).
 
 - [x] 0. Bootstrap
 - [x] 1. Domain model
@@ -15,7 +15,7 @@ Implementation started on 2026-12-24 at 13:48 (local time).
 - [x] 4. Public calendar and booking
 - [x] 5. Customer account and dashboard
 - [x] 6. Webhook
-- [ ] 7. Hardening and delivery
+- [x] 7. Hardening and delivery
 
 ## Stages
 

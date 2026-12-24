@@ -1,13 +1,6 @@
 <div>
     <h1 class="mb-5 text-2xl font-bold">Мои записи</h1>
 
-    @if (session('success-inline'))
-        <p class="mb-5 rounded-lg bg-emerald-50 px-4 py-3 text-emerald-800" role="status">{{ session('success-inline') }}</p>
-    @endif
-    @error('cancel')
-        <p class="mb-5 rounded-lg bg-red-50 px-4 py-3 text-red-800" role="alert">{{ $message }}</p>
-    @enderror
-
     <div class="space-y-3">
         @forelse ($upcoming as $booking)
             <div wire:key="booking-{{ $booking->id }}" class="card flex flex-wrap items-center justify-between gap-3">

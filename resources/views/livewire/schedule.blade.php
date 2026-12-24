@@ -1,10 +1,6 @@
 <div>
     <h1 class="mb-5 text-2xl font-bold">Расписание</h1>
 
-    @if (session('schedule-saved'))
-        <p class="mb-5 rounded-lg bg-emerald-50 px-4 py-3 text-emerald-800" role="status">Расписание сохранено. Календарь доступен по ссылке ниже.</p>
-    @endif
-
     @if ($calendarUrl)
         <x-calendar-link :url="$calendarUrl" />
     @else

@@ -114,7 +114,9 @@ it('saves the schedule form and shows the calendar link', function () {
         ->assertDontSee($business->calendarUrl())
         ->set('format', 'group')->set('capacity', 8)->set('timezone', 'Asia/Omsk')
         ->set('days.1.start', '09:30')->set('days.1.end', '00:00')
-        ->call('save')->assertHasNoErrors()->assertSee($business->calendarUrl());
+        ->call('save')->assertHasNoErrors()->assertRedirect(route('schedule'));
+
+    $this->get('/schedule')->assertSee($business->calendarUrl());
 
     $business->refresh();
     expect($business->capacity)->toBe(8)

@@ -34,7 +34,8 @@ it('cancels a booking and frees the seat for another customer', function () {
     $booking = bookingAt('Йога');
 
     Livewire::actingAs($booking->user)->test(MyBookings::class)->call('cancel', $booking->id)
-        ->assertHasNoErrors()->assertSee('Отменена');
+        ->assertRedirect(route('my-bookings'));
+    $this->get('/my/bookings')->assertSee('Запись отменена.')->assertSee('Отменена');
 
     app(BookSlot::class)->handle(User::factory()->create(), $booking->slot);
 

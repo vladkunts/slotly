@@ -48,7 +48,7 @@
                         'border-indigo-600 bg-indigo-600 text-white' => $day === $date,
                         'border-slate-300 bg-white hover:border-indigo-400' => $day !== $date,
                     ])>
-                    <span class="block text-sm">{{ $slots->first()->localStart()->translatedFormat('D') }}</span>
+                    <span class="block text-sm">{{ $slots->first()->localStart()->isoFormat('dd') }}</span>
                     <span class="block font-semibold">{{ $slots->first()->localStart()->translatedFormat('j M') }}</span>
                 </button>
             @endforeach

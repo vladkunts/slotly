@@ -130,7 +130,7 @@ Tests use a separate `slotly_test` database. Container environment variables can
 | # | Assumption |
 |---|---|
 | A1 | One business per user, and one calendar per business |
-| A2 | Default timezone is `Europe/Moscow`, editable on the schedule page |
+| A2 | Default timezone is `Europe/Moscow`, chosen on the schedule page from a list of Russian zones |
 | A3 | One webhook URL for the whole installation, not one per business |
 | A4 | If the business name is empty, the owner's full name is displayed |
 | A5 | The calendar link exists from registration but is shown after the first schedule is saved |

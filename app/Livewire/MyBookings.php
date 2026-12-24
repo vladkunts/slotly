@@ -14,17 +14,20 @@ class MyBookings extends Component
 {
     private const HISTORY_LIMIT = 50;
 
-    public function cancel(int $bookingId, CancelBooking $cancelBooking): void
+    public function cancel(int $bookingId, CancelBooking $cancelBooking)
     {
         $booking = Booking::findOrFail($bookingId);
         $this->authorize('cancel', $booking);
 
         try {
             $cancelBooking->handle($booking);
-            session()->now('success-inline', 'Запись отменена.');
+            session()->flash('success', 'Запись отменена.');
         } catch (BookingException $exception) {
-            $this->addError('cancel', $exception->getMessage());
+            session()->flash('error', $exception->getMessage());
         }
+
+        // Reload, so an earlier message in the layout does not stay on the page.
+        return $this->redirectRoute('my-bookings');
     }
 
     public function render()

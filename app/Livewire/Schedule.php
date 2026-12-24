@@ -53,7 +53,7 @@ class Schedule extends Component
         }
     }
 
-    public function save(SaveSchedule $saveSchedule): void
+    public function save(SaveSchedule $saveSchedule)
     {
         $business = $this->business();
 
@@ -70,7 +70,10 @@ class Schedule extends Component
             $this->validatedHours(),
         );
 
-        session()->now('schedule-saved', true);
+        session()->flash('success', 'Расписание сохранено. Календарь доступен по ссылке ниже.');
+
+        // The save button is below the fold, so reload to show the link at the top.
+        return $this->redirectRoute('schedule');
     }
 
     /** @return array<int, array{weekday: int, start_minute: int, end_minute: int}> */
