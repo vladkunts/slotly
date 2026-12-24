@@ -4,6 +4,7 @@ use App\Models\Booking;
 use App\Models\Business;
 use App\Models\Slot;
 use App\Models\User;
+use App\Models\WebhookDelivery;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 
@@ -37,7 +38,7 @@ function race(string $table, int $id, array $commands): array
     }, $commands);
 
     try {
-        $deadline = microtime(true) + 20;
+        $deadline = microtime(true) + 10;
 
         do {
             usleep(50_000);
@@ -67,7 +68,9 @@ it('never exceeds capacity when parallel processes book the same slot', function
     $results = race('slots', $slot->id, $users->map(fn ($user) => ['book', $user->id, $slot->id])->all());
 
     expect(array_count_values($results))->toEqual(['ok' => $capacity, 'rejected' => 8 - $capacity])
-        ->and($slot->confirmedBookings()->count())->toBe($capacity);
+        ->and($slot->confirmedBookings()->count())->toBe($capacity)
+        ->and(WebhookDelivery::count())->toBe($capacity)
+        ->and(DB::table('jobs')->count())->toBe($capacity);
 })->with(['individual' => 1, 'group' => 3]);
 
 it('creates one booking when the same user submits in parallel', function () {

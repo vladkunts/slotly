@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MockWebhookController;
 use App\Livewire\Dashboard;
 use App\Livewire\Login;
 use App\Livewire\MyBookings;
@@ -29,3 +30,6 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('home');
     })->name('logout');
 });
+
+// Local stand-in for the external system. It has no session and no CSRF token.
+Route::post('/mock/webhook', MockWebhookController::class)->withoutMiddleware('web')->name('mock-webhook');

@@ -25,7 +25,7 @@ class Dashboard extends Component
             ? $business->slots()
                 ->where('starts_at', '>', now()->subMinutes(Slot::DURATION_MINUTES))
                 ->has('confirmedBookings')
-                ->with(['business', 'confirmedBookings.user'])
+                ->with(['business', 'confirmedBookings.user', 'confirmedBookings.webhookDelivery'])
                 ->orderBy('starts_at')
                 ->get()
             : collect();

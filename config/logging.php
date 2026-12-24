@@ -131,6 +131,11 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        'mock_webhook' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/mock-webhook.log'),
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
