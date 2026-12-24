@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Support;
+
+final class Phone
+{
+    /**
+     * Normalize user input to E.164, or return null when it is not a valid phone number.
+     *
+     * Numbers without a leading "+" are treated as Russian: 8XXXXXXXXXX, 7XXXXXXXXXX or XXXXXXXXXX.
+     */
+    public static function normalize(string $input): ?string
+    {
+        $input = trim($input);
+
+        if (! preg_match('/^\+?[\d\s().-]+$/', $input)) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D/', '', $input);
+
+        if (! str_starts_with($input, '+')) {
+            $digits = match (true) {
+                strlen($digits) === 10 => '7'.$digits,
+                strlen($digits) === 11 && in_array($digits[0], ['7', '8'], true) => '7'.substr($digits, 1),
+                default => '',
+            };
+        }
+
+        if (str_starts_with($digits, '7') && strlen($digits) !== 11) {
+            return null;
+        }
+
+        return preg_match('/^[1-9]\d{7,14}$/', $digits) ? '+'.$digits : null;
+    }
+}
