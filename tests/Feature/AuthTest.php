@@ -122,8 +122,8 @@ it('rejects the demo code when demo mode is off or in production', function (Clo
     Livewire::test(Login::class)->set('phone', '+79991234567')->call('submit')->assertHasErrors('phone');
     $this->assertGuest();
 })->with([
-    'flag off' => fn () => fn () => config(['slotly.otp.demo_enabled' => false]),
-    'production' => fn () => fn () => app()->detectEnvironment(fn () => 'production'),
+    'flag off' => fn () => config(['slotly.otp.demo_enabled' => false]),
+    'production' => fn () => app()->detectEnvironment(fn () => 'production'),
 ]);
 
 it('signs out', function () {

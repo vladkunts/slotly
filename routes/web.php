@@ -2,6 +2,7 @@
 
 use App\Livewire\Login;
 use App\Livewire\Register;
+use App\Livewire\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +15,7 @@ Route::view('/b/{slug}', 'home')->name('calendar');
 
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'home')->name('dashboard');
-    Route::view('/schedule', 'home')->name('schedule');
+    Route::livewire('/schedule', Schedule::class)->name('schedule');
     Route::view('/my/bookings', 'home')->name('my-bookings');
 
     Route::post('/logout', function (Request $request) {
