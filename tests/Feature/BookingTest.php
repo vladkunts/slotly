@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Business;
 use App\Models\Slot;
 use App\Models\User;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -100,3 +101,7 @@ it('does not select a slot of another business', function () {
     Livewire::test(PublicCalendar::class, ['slug' => $this->business->slug])
         ->call('selectSlot', $foreign->id)->assertHasErrors('slotId')->assertSet('slotId', null);
 });
+
+it('does not accept changed IDs from the browser', function (string $property) {
+    Livewire::test(PublicCalendar::class, ['slug' => $this->business->slug])->set($property, Slot::factory()->create()->id);
+})->with(['businessId', 'slotId'])->throws(CannotUpdateLockedPropertyException::class);

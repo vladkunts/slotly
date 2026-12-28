@@ -24,7 +24,7 @@
                                 <span class="font-medium">{{ $booking->user->fullName() }}</span>
                                 <a class="text-slate-600" href="tel:{{ $booking->user->phone }}">{{ $booking->user->phone }}</a>
                                 @if ($booking->webhookDelivery)
-                                    <span class="text-xs text-slate-400" title="{{ $booking->webhookDelivery->last_error }}">webhook: {{ $booking->webhookDelivery->status->label() }}</span>
+                                    <span class="text-xs text-slate-400">webhook: {{ $booking->webhookDelivery->status->label() }}</span>
                                 @endif
                             </li>
                         @endforeach
