@@ -1,8 +1,56 @@
 # Independent technical audit
 
-Date: 2026-12-24. Commit: `bb6d6b2`. No application code was changed.
+Audit: 2026-12-24, commit `bb6d6b2`. Fixes: 2026-12-28, branch `audit-fixes`.
 
-## Executive summary
+The status section below is current. The sections after it are the original audit; its line numbers and counts refer to `bb6d6b2`.
+
+## Resolution status
+
+| Finding | Status | What was done |
+|---|---|---|
+| H1 participant limit | **Fixed** | Cancellation lowers the slot's capacity under the same lock. Tested for limits below, equal to and above the booked count, and in a race |
+| M1 parallel schedule saves | **Fixed** | The save updates the row it locked. Tested with two parallel saves, and with a save that starts while another is uncommitted |
+| M2 total time | **Open** | The author will provide it |
+| M3 untested locks | **Fixed** | Every lock in the table, and `#[Locked]`, now has a test that fails without it |
+| L1 repeated queue jobs | **Deferred** | Harmless. A uniqueness lock would outlive a lost job and delay its recovery. Documented in the architecture |
+| L2 `+8 9XX` numbers | **Fixed** | Resolves to `+7`. Japanese, Vietnamese and Hong Kong numbers are tested to stay unchanged |
+| L3 parallel registration | **Fixed** | Moved to the `RegisterBusiness` action, which locks the user row |
+| L4 history limit | **Fixed** | 20 per page, with buttons for newer and older |
+| L5 receiver address | **Fixed** | Owners see only the status |
+| L6 restart policy | **Fixed** | All four services restart |
+| L7 code limits | **Deferred** | Irrelevant while the code is public. The misleading comment is corrected and the README lists the limitation |
+| L8 leftovers | **Fixed** | Unused code removed, weak test rewritten |
+| N1 hidden test crashes | **Fixed** | New, see below |
+| N2 missed slot refresh | **Fixed** | New, see below |
+
+### Found while fixing
+
+**N1. Medium: concurrency tests could not see a crashed worker.** Laravel's exception handler ends the process with code 0, so the check for a successful exit always passed. Two mutants (no lock in schedule save, no lock in registration) survived until this was corrected. Workers now exit with code 1.
+
+**N2. Low: the slot refresh was missed when the host was asleep.** It ran only at 00:00 UTC. The demo stack was up for four days and had received no new slots, which shortens the booking window by a day each time. It now runs hourly; repeating it is safe.
+
+**Correction to the audit.** M3 cited "six parallel jobs made one attempt" as evidence for the delivery lock. That was weak: the attempt counter shows 1 even without the lock. The new test counts requests actually sent.
+
+### Verification
+
+- 110 tests pass (428 assertions), in the rebuilt demo container. Pint passes.
+- The new regression tests fail against the original code for H1, M1 and L2. L3 is shown by the mutation below. L4 and L5 were tested only on the fixed code.
+- The concurrency suite passed nine more times in a row, three copies at a time.
+- Mutation results, one change at a time:
+
+| Removed or reverted | Failing tests |
+|---|---|
+| Slot lock in `BookSlot` | 5 |
+| Business lock in `SyncSlots` | 1 |
+| Slot lock in `SyncSlots` | 2 |
+| Slot and booking locks in `CancelBooking` | 1 |
+| Row lock in `DeliverWebhook` | 1 |
+| Business lock in `SaveSchedule` | 2 |
+| Fresh row in `SaveSchedule` (original M1) | 2 |
+| User lock in `RegisterBusiness` | 1 |
+| `#[Locked]` in `PublicCalendar` | 2 |
+
+## Original executive summary
 
 **Verdict: a strong MVP. Fix one High defect before submitting.**
 

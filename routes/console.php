@@ -21,5 +21,6 @@ Artisan::command('webhooks:dispatch-due', function () {
         ->each(fn (string $id) => DeliverWebhook::dispatch($id));
 })->purpose('Queue webhook retries and recover deliveries whose job was lost');
 
-Schedule::command('slots:sync')->daily();
+// Idempotent. Hourly rather than daily, so a run missed while the host sleeps is soon made up.
+Schedule::command('slots:sync')->hourly();
 Schedule::command('webhooks:dispatch-due')->everyMinute();

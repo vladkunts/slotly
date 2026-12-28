@@ -57,12 +57,13 @@ To use another receiver, set `WEBHOOK_URL` in `.env`.
 - **Webhooks survive failures.** The event is saved in the same transaction as the booking and retried with the same event ID. Delivery is at-least-once, so receivers should deduplicate by `X-Slotly-Event-Id`.
 - **One account per phone.** The same person can own a business and be a customer of others.
 
-Details are in [docs/architecture.md](docs/architecture.md). Stages and acceptance criteria are in [docs/implementation-plan.md](docs/implementation-plan.md).
+Details are in [docs/architecture.md](docs/architecture.md). Stages and acceptance criteria are in [docs/implementation-plan.md](docs/implementation-plan.md). A later review and its fixes are in [docs/independent-audit.md](docs/independent-audit.md).
 
 ## Limitations
 
 - **The demo code is not authentication.** Anyone who knows a phone number can sign in as its owner. It works only with `OTP_DEMO_ENABLED=true` and never when `APP_ENV=production`. Real use needs an SMS provider.
 - The setup is for demonstration: PHP's built-in server, debug mode, and public demo secrets in `.env.example`.
+- Code requests are limited per phone and IP pair. Real SMS codes would also need separate limits per phone and per IP.
 - The mock receiver logs customer names and phones in plain text.
 
 ## Not included
@@ -73,4 +74,4 @@ Everything the assignment requires is implemented. Natural next steps: real SMS 
 
 The code, tests and documentation were written by Claude Code (Claude Opus 5.6), working from a plan the author reviewed, corrected and approved.
 
-Implementation ran on 2026-12-24 from 13:48 to 14:05, including builds, tests and a browser walkthrough. The commit history shows the stages. Planning before that, and the author's own review time, were not measured and are not included.
+Implementation ran on 2026-12-24 from 13:48 to 14:05, including builds, tests and a browser walkthrough. The commit history shows the stages. Fixes after the independent audit, also by Claude Code, ran on 2026-12-28 from 17:09 to 17:17. Planning, the audit itself, and the author's own review time, were not measured and are not included.
