@@ -10,7 +10,7 @@ The status section below is current. The sections after it are the original audi
 |---|---|---|
 | H1 participant limit | **Fixed** | Cancellation lowers the slot's capacity under the same lock. Tested for limits below, equal to and above the booked count, and in a race |
 | M1 parallel schedule saves | **Fixed** | The save updates the row it locked. Tested with two parallel saves, and with a save that starts while another is uncommitted |
-| M2 total time | **Open** | The author will provide it |
+| M2 total time | **Fixed** | The README gives the author's total |
 | M3 untested locks | **Fixed** | Every lock in the table, and `#[Locked]`, now has a test that fails without it |
 | L1 repeated queue jobs | **Deferred** | Harmless. A uniqueness lock would outlive a lost job and delay its recovery. Documented in the architecture |
 | L2 `+8 9XX` numbers | **Fixed** | Resolves to `+7`. Japanese, Vietnamese and Hong Kong numbers are tested to stay unchanged |

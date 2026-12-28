@@ -115,3 +115,5 @@ Claude Code (Claude Opus 5.6) wrote the code, tests and documentation. The autho
 | Implementation, 2026-12-24 | 13:48–14:05 |
 | Audit fixes, 2026-12-28 | 17:09–17:17 |
 | Browser check, interface and documentation, 2026-12-28 | 17:46–18:08 |
+
+**Total time spent:** 1.5 hours, as reported by the author. The table shows the sessions that were measured.
