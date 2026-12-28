@@ -63,7 +63,7 @@ it('signs in with any spelling of the phone and regenerates the session', functi
 
     $this->assertAuthenticatedAs($user);
     expect(session()->getId())->not->toBe($sessionId);
-})->with(['8 (999) 123-45-67', '+79991234567']);
+})->with(['8 (999) 123-45-67', '+8 (999) 123-45-67', '+79991234567']);
 
 it('signs in the phone from the challenge, not a phone changed afterwards', function () {
     $requested = User::factory()->create(['phone' => '+79991234567']);

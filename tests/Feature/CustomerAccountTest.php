@@ -129,6 +129,22 @@ it('keeps the slot full until bookings drop below a lowered limit', function (in
         ->and(Slot::available()->whereKey($slot->id)->exists())->toBeFalse();
 })->with(['individual' => 1, 'below booked' => 2, 'equal to booked' => 3, 'above booked' => 4]);
 
+it('shows the whole history page by page', function () {
+    $user = User::factory()->create();
+    foreach (range(1, 21) as $number) {
+        Booking::factory()->cancelled()->for($user)
+            ->for(Slot::factory()->for(Business::factory()->state(['name' => "Студия №{$number}."]))
+                ->state(['starts_at' => now()->addDays($number)]))
+            ->create();
+    }
+
+    Livewire::actingAs($user)->test(MyBookings::class)
+        ->assertSee('Студия №21.')->assertDontSee('Студия №1.')->assertDontSee('Новее')
+        ->call('nextPage', 'history')
+        ->assertSee('Студия №1.')->assertDontSee('Студия №21.')->assertDontSee('Раньше')
+        ->call('previousPage', 'history')->assertSee('Студия №21.');
+});
+
 it('shows an owner only their own business bookings', function () {
     $own = bookingAt('Йога', User::factory()->create(['last_name' => 'Своиклиентов']));
     bookingAt('Другая', User::factory()->create(['last_name' => 'Чужоклиентов']));

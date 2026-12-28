@@ -18,7 +18,7 @@
         @endforelse
     </div>
 
-    @if ($history->isNotEmpty())
+    @if ($history->isNotEmpty() || ! $history->onFirstPage())
         <h2 class="mb-3 mt-8 font-semibold">Прошедшие и отменённые</h2>
         <ul class="space-y-2">
             @foreach ($history as $booking)
@@ -28,5 +28,15 @@
                 </li>
             @endforeach
         </ul>
+        @if ($history->hasPages())
+            <nav class="mt-4 flex gap-3" aria-label="Страницы истории">
+                @unless ($history->onFirstPage())
+                    <button type="button" class="btn-secondary" wire:click="previousPage('history')" wire:loading.attr="disabled">Новее</button>
+                @endunless
+                @if ($history->hasMorePages())
+                    <button type="button" class="btn-secondary" wire:click="nextPage('history')" wire:loading.attr="disabled">Раньше</button>
+                @endif
+            </nav>
+        @endif
     @endif
 </div>
