@@ -5,7 +5,7 @@
         @forelse ($upcoming as $booking)
             <div wire:key="booking-{{ $booking->id }}" class="card flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p class="font-semibold">{{ $booking->slot->localStart()->translatedFormat('l, j F, H:i') }}</p>
+                    <p class="font-semibold first-letter:uppercase">{{ $booking->slot->localStart()->translatedFormat('l, j F, H:i') }}</p>
                     <p class="text-slate-600">
                         <a class="hover:underline" href="{{ $booking->slot->business->calendarUrl() }}">{{ $booking->slot->business->displayName() }}</a>
                         <span class="text-sm text-slate-400">{{ config('slotly.timezones')[$booking->slot->business->timezone] ?? $booking->slot->business->timezone }}</span>

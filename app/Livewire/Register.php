@@ -34,13 +34,12 @@ class Register extends Component
 
     public function submit(): void
     {
-        $this->validateDetails();
-        $this->sendCode();
+        $this->sendCode($this->detailRules());
     }
 
     public function confirm(RegisterBusiness $registerBusiness)
     {
-        $details = $this->validateDetails();
+        $details = $this->validate($this->detailRules());
 
         $user = $registerBusiness->handle(
             $this->verifiedPhone(),
@@ -54,9 +53,9 @@ class Register extends Component
         return $this->redirectRoute($user->business->workingHours()->exists() ? 'dashboard' : 'schedule');
     }
 
-    private function validateDetails(): array
+    private function detailRules(): array
     {
-        return $this->validate([...$this->nameRules(), 'businessName' => ['nullable', 'string', 'max:150']]);
+        return [...$this->nameRules(), 'businessName' => ['nullable', 'string', 'max:150']];
     }
 
     public function render()

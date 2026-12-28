@@ -8,11 +8,11 @@
     @if ($selected)
         <div class="card mx-auto max-w-md">
             <p class="text-sm text-slate-500">Вы выбрали</p>
-            <p class="mb-5 text-lg font-semibold">{{ $selected->localStart()->translatedFormat('l, j F, H:i') }}</p>
+            <p class="mb-5 text-lg font-semibold first-letter:uppercase">{{ $selected->localStart()->translatedFormat('l, j F, H:i') }}</p>
 
             @auth
                 <form wire:submit="submit" class="space-y-4">
-                    <p>Записать вас как <strong>{{ auth()->user()->fullName() }}</strong>, {{ auth()->user()->phone }}?</p>
+                    <p>Записать вас как <strong>{{ auth()->user()->fullName() }}</strong>, {{ \App\Support\Phone::format(auth()->user()->phone) }}?</p>
                     <div class="flex flex-wrap gap-3">
                         <button class="btn" wire:loading.attr="disabled">Записаться</button>
                         <button type="button" class="btn-secondary" wire:click="back">Другое время</button>

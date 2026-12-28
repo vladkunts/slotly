@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'required' => 'Заполните поле «:attribute».',
+    'required' => 'Заполните это поле.',
     'string' => 'Поле «:attribute» должно быть строкой.',
     'integer' => 'Поле «:attribute» должно быть целым числом.',
     'in' => 'Выберите значение поля «:attribute» из списка.',

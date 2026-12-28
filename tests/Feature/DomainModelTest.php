@@ -29,6 +29,12 @@ it('normalizes phone numbers', function (string $input, ?string $expected) {
     ['', null],
 ]);
 
+it('formats Russian phone numbers for display', function () {
+    expect(Phone::format('+79991234567'))->toBe('+7 999 123-45-67')
+        ->and(Phone::format('89991234567'))->toBe('+7 999 123-45-67')
+        ->and(Phone::format('+375291234567'))->toBe('+375291234567');
+});
+
 it('rejects duplicate phones', function () {
     User::factory()->create(['phone' => '+79991234567']);
     User::factory()->create(['phone' => '+79991234567']);

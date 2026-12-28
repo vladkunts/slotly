@@ -39,4 +39,10 @@ final class Phone
 
         return preg_match('/^[1-9]\d{7,14}$/', $digits) ? '+'.$digits : null;
     }
+
+    /** Format a Russian number for display. Other numbers stay as they are. */
+    public static function format(string $phone): string
+    {
+        return preg_replace('/^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/', '+7 $1 $2-$3-$4', self::normalize($phone) ?? $phone);
+    }
 }

@@ -33,6 +33,12 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    /** The page to open after signing in. */
+    public function homeUrl(): string
+    {
+        return route($this->business ? 'dashboard' : 'my-bookings');
+    }
+
     public function fullName(): string
     {
         return "{$this->first_name} {$this->last_name}";
