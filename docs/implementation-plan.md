@@ -17,6 +17,7 @@ Implementation ran on 2026-12-24 from 13:48 to 14:05 (local time).
 - [x] 6. Webhook
 - [x] 7. Hardening and delivery
 - [x] 8. Fixes after the [independent audit](independent-audit.md) (2026-12-28)
+- [x] 9. Browser walkthrough, interface polish and submission (2026-12-28)
 
 ## Stages
 

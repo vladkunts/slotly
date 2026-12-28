@@ -33,7 +33,7 @@ The status section below is current. The sections after it are the original audi
 
 ### Verification
 
-- 110 tests pass (428 assertions), in the rebuilt demo container. Pint passes.
+- 110 tests passed (428 assertions) after the fixes, in the rebuilt demo container. Pint passed. Current results are in the README.
 - The new regression tests fail against the original code for H1, M1 and L2. L3 is shown by the mutation below. L4 and L5 were tested only on the fixed code.
 - The concurrency suite passed nine more times in a row, three copies at a time.
 - Mutation results, one change at a time:
