@@ -4,6 +4,11 @@
     button:not(:disabled) {
         cursor: pointer;
     }
+
+    /* Livewire sets this attribute on the element that started a request. */
+    [data-loading] {
+        @apply cursor-progress opacity-60;
+    }
 }
 
 @layer components {

@@ -8,7 +8,7 @@
     @endif
 
     @forelse ($days as $day => $slots)
-        <h2 class="mb-2 mt-6 font-semibold">{{ $slots->first()->localStart()->translatedFormat('l, j F') }}</h2>
+        <h2 class="mb-2 mt-6 font-semibold first-letter:uppercase">{{ $slots->first()->localStart()->translatedFormat('l, j F') }}</h2>
         <div class="space-y-3">
             @foreach ($slots as $slot)
                 <div wire:key="slot-{{ $slot->id }}" class="card flex gap-5">
@@ -22,9 +22,9 @@
                         @foreach ($slot->confirmedBookings as $booking)
                             <li class="flex flex-wrap items-baseline gap-x-3">
                                 <span class="font-medium">{{ $booking->user->fullName() }}</span>
-                                <a class="text-slate-600" href="tel:{{ $booking->user->phone }}">{{ $booking->user->phone }}</a>
+                                <a class="text-slate-600" href="tel:{{ $booking->user->phone }}">{{ \App\Support\Phone::format($booking->user->phone) }}</a>
                                 @if ($booking->webhookDelivery)
-                                    <span class="text-xs text-slate-400" title="{{ $booking->webhookDelivery->last_error }}">webhook: {{ $booking->webhookDelivery->status->label() }}</span>
+                                    <span class="text-xs text-slate-400">webhook: {{ $booking->webhookDelivery->status->label() }}</span>
                                 @endif
                             </li>
                         @endforeach
@@ -33,6 +33,6 @@
             @endforeach
         </div>
     @empty
-        <p class="card text-slate-600">Пока никто не записался.</p>
+        <p class="card text-slate-600">Пока никто не записался. Отправьте клиентам ссылку — новые записи появятся здесь.</p>
     @endforelse
 </div>

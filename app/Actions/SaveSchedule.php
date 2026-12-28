@@ -13,7 +13,9 @@ class SaveSchedule
     public function handle(Business $business, string $timezone, int $capacity, array $hours): void
     {
         DB::transaction(function () use ($business, $timezone, $capacity, $hours) {
-            Business::lockForUpdate()->findOrFail($business->id);
+            // Use the locked row, not the caller's copy: Eloquent skips attributes that look unchanged,
+            // so a stale copy would keep some settings of a concurrent save.
+            $business = Business::lockForUpdate()->findOrFail($business->id);
 
             $business->update(['timezone' => $timezone, 'capacity' => $capacity]);
             $business->workingHours()->delete();

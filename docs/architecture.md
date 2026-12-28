@@ -27,6 +27,47 @@ Checked on 2026-12-24 by installing the full set; exact versions are in `compose
 
 All instants are `timestamptz`, and the pgsql connection sets `timezone=UTC`. Tables also have `created_at` and `updated_at`. Laravel's session, cache and queue tables are standard.
 
+```mermaid
+erDiagram
+    users ||--o| businesses : owns
+    users ||--o{ bookings : makes
+    businesses ||--o{ working_hours : "is open during"
+    businesses ||--o{ slots : offers
+    slots ||--o{ bookings : holds
+    bookings ||--o| webhook_deliveries : "is reported by"
+
+    users {
+        string phone UK "E.164"
+    }
+    businesses {
+        bigint owner_id FK,UK
+        string slug UK
+        string timezone
+        int capacity "current limit"
+    }
+    working_hours {
+        int weekday "unique per business"
+        int start_minute
+        int end_minute
+    }
+    slots {
+        timestamptz starts_at "unique per business"
+        int capacity
+        bool is_open
+    }
+    bookings {
+        bigint slot_id FK
+        bigint user_id FK
+        string status "one confirmed per user and slot"
+    }
+    webhook_deliveries {
+        uuid id PK "stable event ID"
+        jsonb payload
+        string status
+        timestamptz next_attempt_at
+    }
+```
+
 **users**: `id`, `first_name`, `last_name`, `phone` (E.164, unique). No password and no role column. A user is an administrator if they own a business, and anyone can be a customer.
 
 **businesses**: `id`, `owner_id` (FK, unique), `name` (nullable), `slug` (unique), `timezone`, `capacity` (CHECK 1–100)
@@ -47,7 +88,7 @@ All instants are `timestamptz`, and the pgsql connection sets `timezone=UTC`. Ta
 ## Business rules
 
 ### Identity
-- Phone input is stripped to digits. An 11-digit number starting with 8 and a bare 10-digit number both become `+7…`. Other countries need a leading `+`.
+- Phone input is stripped to digits. An 11-digit number starting with 8 and a bare 10-digit number both become `+7…`. So does `+8 9XX XXX-XX-XX`, a common mistyping of a Russian mobile number: no country code starts with 89. Other countries need a leading `+`, and their numbers, including other `+8…` ones, are not changed.
 - Registration, login and booking share one flow: submit the phone, enter the code, then act. The pending phone is held in the session.
 - Nothing is written to `users` before the code is verified. After verification, the latest submitted name replaces the stored one.
 - Registering with a phone that already exists adds a business to that user. If they already own one, they are signed in to it.
@@ -58,7 +99,7 @@ All instants are `timestamptz`, and the pgsql connection sets `timezone=UTC`. Ta
 ### Schedule and slots
 - Each weekday has at most one interval, starting at any minute (for example 09:30). Slots are consecutive 60-minute steps from its start; a remainder shorter than 60 minutes is unused. An end of 00:00 means midnight.
 - Individual format is `capacity = 1`; group format is 2–100. Format is derived from capacity, not stored.
-- Slots cover a rolling 28 days. They are synchronized when the schedule is saved, daily by the scheduler, and at container start.
+- Slots cover a rolling 28 days. They are synchronized when the schedule is saved, hourly by the scheduler, and at container start.
 - Synchronization is idempotent. In one transaction it locks the business row, which serializes concurrent runs, then the relevant slots in `id` order. The unique index on (`business_id`, `starts_at`) is the final guard against duplicates.
 
 **Effect of a schedule change on existing slots.** Bookings are never cancelled or moved.
@@ -66,7 +107,7 @@ All instants are `timestamptz`, and the pgsql connection sets `timezone=UTC`. Ta
 | Existing future slot | Result |
 |---|---|
 | Matches the new schedule | Stays open with the new capacity |
-| Matches, but has more bookings than the new capacity | Capacity becomes the booked number: the slot is full, and nobody loses a seat |
+| Matches, but has more bookings than the new capacity | Capacity becomes the booked number: the slot is full, and nobody loses a seat. Each cancellation shrinks it further until it reaches the new limit, so a freed seat is not resold above that limit |
 | Does not match | Closed to new bookings; existing bookings stay valid |
 | Does not match, has bookings, and overlaps a new time | The booked slot wins: the overlapping new time is not offered |
 
@@ -78,7 +119,7 @@ When the last booking in a closed slot is cancelled, the schedule is synchronize
 - A seat is not held while the customer enters the code. Availability is checked at confirmation; if the slot has filled, the customer picks another time without retyping details.
 
 ### Cancellation
-- Only the customer who made the booking can cancel it, and only before it starts. Cancellation locks the slot, then the booking, in the same order as booking does.
+- Only the customer who made the booking can cancel it, and only before it starts. Cancellation locks the slot, then the booking, in the same order as booking does. While holding the slot lock it also lowers a capacity that is still above the business limit.
 - Repeating a cancellation has no effect. The seat is freed because only confirmed bookings are counted.
 
 ## Overbooking protection
@@ -91,7 +132,40 @@ When the last booking in a closed slot is cancelled, the schedule is synchronize
 4. Reject if the count has reached capacity; otherwise insert the booking and its `webhook_deliveries` row.
 5. Commit, then dispatch the webhook job.
 
+Two customers and the last seat:
+
+```mermaid
+sequenceDiagram
+    participant A as Customer A
+    participant DB as PostgreSQL
+    participant B as Customer B
+    A->>DB: SELECT slot FOR UPDATE
+    DB-->>A: locked
+    B->>DB: SELECT slot FOR UPDATE
+    Note over B,DB: waits for A
+    A->>DB: count confirmed bookings: 0 of 1
+    A->>DB: INSERT booking and webhook delivery
+    A->>DB: COMMIT
+    DB-->>B: locked
+    B->>DB: count confirmed bookings: 1 of 1
+    B->>DB: ROLLBACK
+    Note over B: "No free seats", picks another time
+    A->>A: dispatch webhook job
+```
+
 Seats are counted rather than kept in a counter column, so there is no second value to drift. The partial unique index is a second guard against duplicate submissions. Schedule synchronization takes the same slot locks, so neither capacity nor eligibility can change during a booking.
+
+### Lock order
+
+| Operation | Locks, in order |
+|---|---|
+| Schedule save, synchronization | business, then its slots by `id` |
+| Booking | slot |
+| Cancellation | slot, then booking; synchronization runs only after commit |
+| Registration | user |
+| Webhook attempt | delivery |
+
+Booking and cancellation read the business without locking it, so no cycle is possible. A schedule save updates the business row it has just locked, never a copy loaded earlier. `tests/Concurrency` contains a test that fails if any of the business, slot, user or delivery locks is removed.
 
 ## Webhook
 
@@ -99,7 +173,28 @@ Seats are counted rather than kept in a counter column, so there is no second va
 - The payload is saved with the booking: event, event ID, booking ID, business, customer name and phone, `starts_at` (UTC) and timezone.
 - Headers: `X-Slotly-Event-Id` (UUID) and `X-Slotly-Signature` (HMAC-SHA256 of the raw body).
 - The delivery row is inserted in the booking transaction; the job is dispatched after commit.
-- **Retry and recovery are one mechanism.** Every pending row has `next_attempt_at`. The job moves it forward before sending. A command running every minute re-queues pending rows whose time has passed. This covers a failed response, a lost dispatch and a worker that died mid-request.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: saved with the booking
+    pending --> sending: job claims the row, sets the next attempt time
+    sending --> delivered: 2xx
+    sending --> pending: error or worker died, attempts left
+    sending --> failed: fifth attempt failed
+    delivered --> [*]
+    failed --> [*]
+    note right of pending
+        Dispatched after commit.
+        Re-queued every minute when due.
+    end note
+    note right of sending
+        Not a stored status. The row
+        stays pending, so nothing is lost
+        if the worker dies.
+    end note
+```
+
+- **Retry and recovery are one mechanism.** Every pending row has `next_attempt_at`. The job moves it forward before sending. A command running every minute re-queues pending rows whose time has passed. This covers a failed response, a lost dispatch and a worker that died mid-request. While the worker is stopped, each run queues another job for the same delivery; the extra jobs are skipped when it returns.
 - There are 5 attempts, about 1, 5, 15 and 60 minutes apart, with a 5-second timeout. Then the delivery is marked `failed`.
 - **Delivery is at-least-once.** A receiver can get the same event twice, for example if its response is lost. The event ID is the same on every attempt, so receivers should deduplicate by it.
 - The mock receiver is `POST /mock/webhook` in the same application, enabled by a flag. It checks the signature and appends the event to `storage/logs/mock-webhook.log`.

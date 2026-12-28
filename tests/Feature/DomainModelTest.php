@@ -15,7 +15,12 @@ it('normalizes phone numbers', function (string $input, ?string $expected) {
     ['+7 999 123 45 67', '+79991234567'],
     ['79991234567', '+79991234567'],
     ['9991234567', '+79991234567'],
+    ['+8 (999) 123-45-67', '+79991234567'],
+    ['8 (495) 123-45-67', '+74951234567'],
     ['+375 29 123-45-67', '+375291234567'],
+    'Vietnam' => ['+84 95 123 45 67', '+84951234567'],
+    'Hong Kong' => ['+852 9123 4567', '+85291234567'],
+    'Japan' => ['+81 3 1234 5678', '+81312345678'],
     ['12345', null],
     ['+7999', null],
     ['+7999123456789', null],
@@ -23,6 +28,12 @@ it('normalizes phone numbers', function (string $input, ?string $expected) {
     ['phone', null],
     ['', null],
 ]);
+
+it('formats Russian phone numbers for display', function () {
+    expect(Phone::format('+79991234567'))->toBe('+7 999 123-45-67')
+        ->and(Phone::format('89991234567'))->toBe('+7 999 123-45-67')
+        ->and(Phone::format('+375291234567'))->toBe('+375291234567');
+});
 
 it('rejects duplicate phones', function () {
     User::factory()->create(['phone' => '+79991234567']);

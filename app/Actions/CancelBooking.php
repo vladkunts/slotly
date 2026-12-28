@@ -30,6 +30,12 @@ class CancelBooking
 
             $booking->update(['status' => BookingStatus::Cancelled, 'cancelled_at' => now()]);
 
+            // After the limit was lowered, capacity can still equal the old number of bookings.
+            // Shrink it with each cancellation, so a seat above the current limit is not sold again.
+            if ($slot->capacity > $slot->business->capacity) {
+                $slot->update(['capacity' => max($slot->business->capacity, $slot->confirmedBookings()->count())]);
+            }
+
             return $slot;
         });
 

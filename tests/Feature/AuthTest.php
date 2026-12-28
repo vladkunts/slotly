@@ -33,7 +33,7 @@ it('creates nothing before the code is verified', function () {
 });
 
 it('validates registration fields', function () {
-    registerForm(['firstName' => '', 'phone' => 'abc'])->call('submit')->assertHasErrors('firstName')->assertSet('codeSent', false);
+    registerForm(['firstName' => '', 'phone' => 'abc'])->call('submit')->assertHasErrors(['firstName', 'phone'])->assertSet('codeSent', false);
     registerForm(['phone' => 'abc'])->call('submit')->assertHasErrors('phone');
 });
 
@@ -63,7 +63,7 @@ it('signs in with any spelling of the phone and regenerates the session', functi
 
     $this->assertAuthenticatedAs($user);
     expect(session()->getId())->not->toBe($sessionId);
-})->with(['8 (999) 123-45-67', '+79991234567']);
+})->with(['8 (999) 123-45-67', '+8 (999) 123-45-67', '+79991234567']);
 
 it('signs in the phone from the challenge, not a phone changed afterwards', function () {
     $requested = User::factory()->create(['phone' => '+79991234567']);
@@ -125,6 +125,15 @@ it('rejects the demo code when demo mode is off or in production', function (Clo
     'flag off' => fn () => config(['slotly.otp.demo_enabled' => false]),
     'production' => fn () => app()->detectEnvironment(fn () => 'production'),
 ]);
+
+it('sends signed-in users from the login page to their own page', function () {
+    $customer = User::factory()->create();
+    $owner = Business::factory()->create()->owner;
+
+    $this->actingAs($customer)->get('/login')->assertRedirect(route('my-bookings'));
+    $this->get('/')->assertSee(route('my-bookings'))->assertDontSee('Зарегистрировать бизнес');
+    $this->actingAs($owner)->get('/login')->assertRedirect(route('dashboard'));
+});
 
 it('signs out', function () {
     $this->actingAs(User::factory()->create())->post('/logout')->assertRedirect('/');

@@ -32,7 +32,7 @@ class Login extends Component
 
         Auth::login($user);
 
-        return $this->redirectIntended(route($user->business ? 'dashboard' : 'my-bookings'));
+        return $this->redirectIntended($user->homeUrl());
     }
 
     public function render()

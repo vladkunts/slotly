@@ -16,6 +16,8 @@ Implementation ran on 2026-12-24 from 13:48 to 14:05 (local time).
 - [x] 5. Customer account and dashboard
 - [x] 6. Webhook
 - [x] 7. Hardening and delivery
+- [x] 8. Fixes after the [independent audit](independent-audit.md) (2026-12-28)
+- [x] 9. Browser walkthrough, interface polish and submission (2026-12-28)
 
 ## Stages
 
@@ -35,7 +37,7 @@ Priorities: **P0** is required by the assignment, **P1** makes the submission so
 - **Done when:** criteria 1–3 pass.
 
 ### 3. Schedule and slots (P0, ~5 min)
-- Schedule page, slot synchronization, daily command, calendar link with a copy button.
+- Schedule page, slot synchronization, scheduled command, calendar link with a copy button.
 - **Done when:** criteria 4–7 pass.
 
 ### 4. Public calendar and booking (P0, ~6 min)
@@ -76,7 +78,7 @@ Only after stage 7: a CI workflow.
 4. The administrator sets working days, hours, timezone and individual or group format with a maximum size.
 5. Working hours 09:30–12:30 produce exactly three slots, at the correct UTC instants for the timezone.
 6. Saving the same schedule twice creates no duplicates.
-7. Changing the schedule or reducing capacity preserves existing bookings, and removed times can no longer be booked.
+7. Changing the schedule or reducing capacity preserves existing bookings, and removed times can no longer be booked. A seat freed by a cancellation is not offered while bookings are at or above the reduced capacity.
 
 **Booking**
 8. A visitor opens the unique link and sees only future times with free seats, in the business timezone.

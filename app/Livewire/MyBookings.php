@@ -8,11 +8,14 @@ use App\Models\Booking;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Title('Мои записи')]
 class MyBookings extends Component
 {
-    private const HISTORY_LIMIT = 50;
+    use WithPagination;
+
+    private const HISTORY_PER_PAGE = 20;
 
     public function cancel(int $bookingId, CancelBooking $cancelBooking)
     {
@@ -42,7 +45,8 @@ class MyBookings extends Component
                 ->orderBy('slots.starts_at')->get(),
             'history' => (clone $bookings)
                 ->where(fn ($query) => $query->where('status', 'cancelled')->orWhere('slots.starts_at', '<=', now()))
-                ->orderByDesc('slots.starts_at')->limit(self::HISTORY_LIMIT)->get(),
+                ->orderByDesc('slots.starts_at')->orderByDesc('bookings.id')
+                ->simplePaginate(self::HISTORY_PER_PAGE, pageName: 'history'),
         ]);
     }
 }

@@ -8,8 +8,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Demo phone verification with a fixed public code. It does not prove phone ownership.
  *
- * A real provider would replace the code check here; the session challenge, expiration
- * and rate limits would stay the same.
+ * A real provider would replace the code check here. It would also need separate limits per phone
+ * and per IP: the current ones apply to each phone and IP pair, which is enough only for a public code.
  */
 class PhoneVerification
 {

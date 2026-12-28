@@ -4,6 +4,7 @@ use App\Actions\BookSlot;
 use App\Enums\DeliveryStatus;
 use App\Exceptions\BookingException;
 use App\Jobs\DeliverWebhook;
+use App\Livewire\Dashboard;
 use App\Models\Slot;
 use App\Models\User;
 use App\Models\WebhookDelivery;
@@ -12,6 +13,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Livewire\Livewire;
 
 beforeEach(fn () => config([
     'slotly.webhook.url' => 'http://receiver.test/hook',
@@ -133,4 +135,13 @@ it('accepts events with a valid signature in the mock receiver', function () {
 
     config(['slotly.webhook.mock_enabled' => false]);
     $send(hash_hmac('sha256', $body, 'secret'))->assertNotFound();
+});
+
+it('hides the receiver address from business owners', function () {
+    Http::fake(fn () => Http::failedConnection('Could not connect to http://receiver.test/hook'));
+    $delivery = bookForWebhook();
+
+    expect($delivery->last_error)->toContain('receiver.test');
+    Livewire::actingAs($delivery->booking->slot->business->owner)->test(Dashboard::class)
+        ->assertSee('webhook: в очереди')->assertDontSee('receiver.test');
 });

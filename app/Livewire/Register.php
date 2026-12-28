@@ -2,11 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Actions\RegisterBusiness;
 use App\Livewire\Concerns\VerifiesPhone;
-use App\Models\Business;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -36,38 +34,28 @@ class Register extends Component
 
     public function submit(): void
     {
-        $this->validateDetails();
-        $this->sendCode();
+        $this->sendCode($this->detailRules());
     }
 
-    public function confirm()
+    public function confirm(RegisterBusiness $registerBusiness)
     {
-        $details = $this->validateDetails();
-        $phone = $this->verifiedPhone();
+        $details = $this->validate($this->detailRules());
 
-        $user = DB::transaction(function () use ($details, $phone) {
-            $user = User::updateOrCreate(
-                ['phone' => $phone],
-                ['first_name' => trim($details['firstName']), 'last_name' => trim($details['lastName'])],
-            );
-
-            // An existing owner keeps their business and is simply signed in.
-            if (! $user->business()->exists()) {
-                $business = new Business(['name' => trim($details['businessName']) ?: null]);
-                $business->owner()->associate($user)->save();
-            }
-
-            return $user;
-        });
+        $user = $registerBusiness->handle(
+            $this->verifiedPhone(),
+            trim($details['firstName']),
+            trim($details['lastName']),
+            trim($details['businessName']) ?: null,
+        );
 
         Auth::login($user);
 
         return $this->redirectRoute($user->business->workingHours()->exists() ? 'dashboard' : 'schedule');
     }
 
-    private function validateDetails(): array
+    private function detailRules(): array
     {
-        return $this->validate([...$this->nameRules(), 'businessName' => ['nullable', 'string', 'max:150']]);
+        return [...$this->nameRules(), 'businessName' => ['nullable', 'string', 'max:150']];
     }
 
     public function render()

@@ -4,7 +4,7 @@ namespace App\Livewire\Concerns;
 
 use App\Services\PhoneVerification;
 use App\Support\Phone;
-use Illuminate\Validation\ValidationException;
+use Closure;
 use Livewire\Attributes\Locked;
 
 /** Two-step phone form shared by registration, login and booking. */
@@ -23,12 +23,16 @@ trait VerifiesPhone
         $this->resetValidation();
     }
 
-    protected function sendCode(): void
+    /** @param array<string, array> $rules Other fields of the form, so that all errors appear at once. */
+    protected function sendCode(array $rules = []): void
     {
-        $phone = Phone::normalize($this->phone)
-            ?? throw ValidationException::withMessages(['phone' => 'Введите корректный номер телефона, например +7 999 123-45-67.']);
+        $this->validate([...$rules, 'phone' => ['required', function (string $attribute, string $value, Closure $fail) {
+            if (Phone::normalize($value) === null) {
+                $fail('Введите корректный номер телефона, например +7 999 123-45-67.');
+            }
+        }]]);
 
-        app(PhoneVerification::class)->start($phone);
+        app(PhoneVerification::class)->start(Phone::normalize($this->phone));
 
         $this->reset('code');
         $this->codeSent = true;

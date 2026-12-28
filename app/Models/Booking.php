@@ -35,9 +35,4 @@ class Booking extends Model
     {
         return $this->hasOne(WebhookDelivery::class);
     }
-
-    public function isCancellable(): bool
-    {
-        return $this->status === BookingStatus::Confirmed && $this->slot->starts_at->isFuture();
-    }
 }

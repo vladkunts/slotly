@@ -69,8 +69,7 @@ class PublicCalendar extends Component
             return $this->book($user);
         }
 
-        $this->validate($this->nameRules());
-        $this->sendCode();
+        $this->sendCode($this->nameRules());
     }
 
     public function confirm()
