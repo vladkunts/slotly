@@ -2,11 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Actions\RegisterBusiness;
 use App\Livewire\Concerns\VerifiesPhone;
-use App\Models\Business;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -40,25 +38,16 @@ class Register extends Component
         $this->sendCode();
     }
 
-    public function confirm()
+    public function confirm(RegisterBusiness $registerBusiness)
     {
         $details = $this->validateDetails();
-        $phone = $this->verifiedPhone();
 
-        $user = DB::transaction(function () use ($details, $phone) {
-            $user = User::updateOrCreate(
-                ['phone' => $phone],
-                ['first_name' => trim($details['firstName']), 'last_name' => trim($details['lastName'])],
-            );
-
-            // An existing owner keeps their business and is simply signed in.
-            if (! $user->business()->exists()) {
-                $business = new Business(['name' => trim($details['businessName']) ?: null]);
-                $business->owner()->associate($user)->save();
-            }
-
-            return $user;
-        });
+        $user = $registerBusiness->handle(
+            $this->verifiedPhone(),
+            trim($details['firstName']),
+            trim($details['lastName']),
+            trim($details['businessName']) ?: null,
+        );
 
         Auth::login($user);
 
